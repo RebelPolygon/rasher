@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Rasher</AssemblyName>
+    <RootNamespace>Rasher</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- No ICU dependency. The game already parses its data files with InvariantCulture,
+         and invariant formatting matches the en-US Windows setup it was tested on. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>$([System.IO.File]::ReadAllText('$(RasherRoot)VERSION').Trim())</Version>
+  </PropertyGroup>
+  <!-- Published as one self-contained executable (scripts/build.sh). RasherAbiDir points at the
+       built Microsoft.Xna.Framework.* forwarders, RasherPayloadDir at the native libraries and
+       licenses that the executable unpacks into rasher-data/ on first run. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RasherAbiDir)' != ''">
+    <Reference Include="$(RasherAbiDir)/Microsoft.Xna.Framework*.dll" Private="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RasherPayloadDir)' != ''">
+    <!-- WithCulture=false: otherwise MSBuild reads "libSDL3.so.0" as a Somali (so) satellite resource. -->
+    <EmbeddedResource Include="$(RasherPayloadDir)/**/*" LogicalName="payload/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <ProjectReference Include="$(FnaCsproj)" AdditionalProperties="FNASettingsPropsFilePath=$(FnaSettings)" />
+    <ProjectReference Include="../Rasher.Runtime/Rasher.Runtime.csproj" />
+    <ProjectReference Include="../System.Windows.Forms/System.Windows.Forms.csproj" />
+    <ProjectReference Include="../Steamworks.NET/Steamworks.NET.csproj" />
+    <ProjectReference Include="../FNA.NetStub/FNA.NetStub.csproj" />
+  </ItemGroup>
+</Project>

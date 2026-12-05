@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <RasherRoot>$(MSBuildThisFileDirectory)</RasherRoot>
+    <DepsDir>$(MSBuildThisFileDirectory)deps/</DepsDir>
+    <FnaCsproj>$(DepsDir)FNA/FNA.Core.csproj</FnaCsproj>
+    <!-- FNA's documented override hook: we only add CASE_SENSITIVITY_HACK, FNA source is untouched. -->
+    <FnaSettings>$(MSBuildThisFileDirectory)FNA.Settings.props</FnaSettings>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

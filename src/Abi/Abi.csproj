@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds one XNA 4.0 ABI forwarding assembly (e.g. Microsoft.Xna.Framework.Graphics, v4.0.0.0)
+       from FNA's upstream abi/ sources. Pass -p:XnaAssembly=<name>. -->
+  <PropertyGroup>
+    <AssemblyName>$(XnaAssembly)</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <IntermediateOutputPath>obj/$(XnaAssembly)/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(DepsDir)FNA/abi/$(XnaAssembly).cs" />
+    <ProjectReference Include="$(FnaCsproj)" AdditionalProperties="FNASettingsPropsFilePath=$(FnaSettings)" />
+    <ProjectReference Include="../FNA.NetStub/FNA.NetStub.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Minimal stand-in for the WinForms members Blood and Bacon touches (window border + close hook),
+       mapped onto FNA. Named and versioned like the real assembly so the game binds to it unmodified. -->
+  <PropertyGroup>
+    <AssemblyName>System.Windows.Forms</AssemblyName>
+    <RootNamespace>System.Windows.Forms</RootNamespace>
+    <AssemblyVersion>4.0.0.0</AssemblyVersion>
+    <FileVersion>4.0.0.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(FnaCsproj)" AdditionalProperties="FNASettingsPropsFilePath=$(FnaSettings)" />
+    <ProjectReference Include="../Rasher.Runtime/Rasher.Runtime.csproj" />
+  </ItemGroup>
+</Project>

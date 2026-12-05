@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Linux build of the exact Steamworks.NET release the game ships with (9.0.0, Steamworks SDK 1.39).
+       STEAMWORKS_LIN_OSX selects Valve's Linux callback struct packing (4) and Cdecl callbacks;
+       the Windows DLL in the game folder uses packing 8 and would corrupt lobby/P2P callbacks. -->
+  <PropertyGroup>
+    <AssemblyName>Steamworks.NET</AssemblyName>
+    <RootNamespace>Steamworks</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>$(DefineConstants);STEAMWORKS_LIN_OSX</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0414;CS0649;CS0169;SYSLIB0004;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(DepsDir)Steamworks.NET-9.0.0/Plugins/Steamworks.NET/**/*.cs" />
+    <Compile Include="$(DepsDir)Steamworks.NET-9.0.0/Standalone/Properties/AssemblyInfo.cs" />
+  </ItemGroup>
+</Project>

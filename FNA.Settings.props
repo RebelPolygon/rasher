@@ -1,0 +1,7 @@
+<Project>
+  <!-- Blood and Bacon was built on Windows and its asset paths don't always match on-disk case.
+       FNA ships an opt-in fallback for exactly this; enable it. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);CASE_SENSITIVITY_HACK</DefineConstants>
+  </PropertyGroup>
+</Project>

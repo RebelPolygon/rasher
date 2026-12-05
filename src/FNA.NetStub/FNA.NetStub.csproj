@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SDK-style build of FNA.NetStub (Xbox Live Net/GamerServices stubs) from the untouched upstream sources. -->
+  <PropertyGroup>
+    <AssemblyName>FNA.NetStub</AssemblyName>
+    <RootNamespace>Microsoft.Xna.Framework</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0067;CS0168;CS0169;CS0414;CS0649;SYSLIB0051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(DepsDir)FNA.NetStub/src/**/*.cs" />
+    <ProjectReference Include="$(FnaCsproj)" AdditionalProperties="FNASettingsPropsFilePath=$(FnaSettings)" />
+  </ItemGroup>
+</Project>

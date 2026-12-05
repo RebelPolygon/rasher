@@ -1,0 +1,14 @@
+# Game files are never committed: everyone supplies their own copy.
+/build/
+# Local decompilation, for reference only. Never commit or publish.
+/decomp/
+# Third-party sources, fetched by scripts/fetch-deps.sh
+/deps/
+/out/
+bin/
+obj/
+obj_core/
+
+# Exported repos for publishing (see scripts/export.sh and scripts/stage.sh)
+/.staging/
+/.release/

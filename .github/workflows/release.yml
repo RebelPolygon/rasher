@@ -1,0 +1,71 @@
+# Builds the portable release in Valve's Steam Runtime container.
+# Run it by hand from the Actions tab, or push a tag like v0.1.0 to also publish a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "Tag $GITHUB_REF_NAME doesn't match VERSION ($version)"; exit 1; }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Fetch pinned third-party sources
+        run: scripts/fetch-deps.sh
+
+      - name: Show where the Steamworks libraries come from
+        run: |
+          cd deps/Steamworks.NET-9.0.0
+          echo "Repository: $(git remote get-url origin)"
+          echo "Commit:     $(git rev-parse HEAD)"
+          sha256sum Plugins/x86_64/libsteam_api.so Plugins/x86_64/libCSteamworks.so
+
+      - name: Pull the Steam Runtime build image
+        run: docker pull "$(grep -oP '^IMAGE="\K[^"]+' scripts/build.sh)"
+
+      - name: Build
+        env:
+          RASHER_CONTAINER_ENGINE: docker
+        run: scripts/build.sh --release
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasher-linux-x86_64
+          path: |
+            out/release/*.tar.gz
+            out/release/*.sha256
+
+      - name: Publish the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Notes come from .github/release-notes/<tag>.md, with {{BUILD_LOG}} replaced by a
+          # link to this run. Tags without a notes file get GitHub's generated notes.
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then
+            log="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            sed "s|{{BUILD_LOG}}|$log|g" "$notes" > "$RUNNER_TEMP/notes.md"
+            notes_args=(--notes-file "$RUNNER_TEMP/notes.md")
+          else
+            notes_args=(--generate-notes)
+          fi
+          gh release create "$GITHUB_REF_NAME" out/release/*.tar.gz out/release/*.sha256 \
+            --title "Rasher ${GITHUB_REF_NAME#v}" "${notes_args[@]}"
