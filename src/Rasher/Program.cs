@@ -22,7 +22,6 @@ namespace Rasher
 		static string patchedDir;
 		static GameIcon.Image icon;
 
-		const string TitleSuffix = " (Linux)";
 
 		static int Main(string[] args)
 		{
@@ -99,8 +98,9 @@ namespace Rasher
 				using (var g = (Game)Activator.CreateInstance(gameType, true))
 				{
 					Hooks.Game = g;
-					// The game sets its title once in its constructor; mark the native build.
-					g.Window.Title = (g.Window.Title ?? "Blood and Bacon") + TitleSuffix;
+					// The game sets its title once in its constructor; add the windowing system
+					// SDL actually picked, e.g. "Blood and Bacon (X11)".
+					g.Window.Title = (g.Window.Title ?? "Blood and Bacon") + " (" + Launch.WindowSystemName() + ")";
 					GameIcon.ApplyToWindow(g, icon);
 					DebugCapture.Attach(g);
 					g.Run();

@@ -23,9 +23,10 @@ code are bundled inside it. Native libraries and license files are embedded too.
    is used even if the system has its own.
 3. When started by Steam (no terminal), writes all output to `rasher-data/launch.log`.
 4. Sets up the environment: Blood and Bacon's Steam app ID (Steam sets it to 0 for non-Steam
-   shortcuts), the Steam overlay's Vulkan layer when Steam injected the overlay, and XWayland
-   with `--x11`. The overlay draws on native Wayland too, but Steam only picks up its Shift+Tab
-   hotkey through X11, so `--x11` is needed for the overlay on a Wayland desktop.
+   shortcuts), the Steam overlay's Vulkan layer when Steam injected the overlay, and the video
+   driver. Rasher runs under X11 by default (XWayland on a Wayland desktop) because Steam only
+   picks up the overlay's Shift+Tab hotkey through X11. `--wayland` keeps a native Wayland window
+   instead, and without an X display Rasher leaves the choice to SDL.
 5. Prepares the game (below), then starts it the way the game's own `Main` does.
 
 Steam passes its Proton command after the launch options. Rasher ignores everything from the
@@ -55,7 +56,7 @@ running it, which shows straight away whether a game update needs something new.
 | Steamworks.NET 9.0.0 | The exact version the game uses, built for Linux (Valve's Linux data layout), with upstream's `libCSteamworks.so` and `libsteam_api.so`. |
 | WinForms shim | The game reaches for its window through WinForms to toggle borders and catch window close; a small `System.Windows.Forms` assembly maps that onto FNA. |
 | Video player | FNA only plays Ogg Theora. `librashervideo.so` wraps a minimal, statically linked FFmpeg (ASF demuxer, WMV/WMA decoders), and `Rasher.Media` mirrors XNA's `VideoPlayer` on top of it, so the game's original `.wmv` files play directly. |
-| Icon and title | The window icon is read from your `BloodandBacon.exe`; the title gets " (Linux)" appended. |
+| Icon and title | The window icon is read from your `BloodandBacon.exe`; the title gets the windowing system in use appended, e.g. "Blood and Bacon (X11)". |
 
 ## Differences from Windows
 

@@ -14,13 +14,13 @@ You need 64-bit Linux from 2020 or later, a graphics driver with Vulkan support,
 4. Right-click the game, choose **Properties**, and set **Launch Options** to:
 
    ```
-   ./rasher --x11 %command%
+   ./rasher %command%
    ```
 
 5. Click **Play**. The first launch takes a few extra seconds while Rasher sets itself up.
 
 > [!TIP]
-> `--x11` keeps the Steam overlay (Shift+Tab) working on Wayland. If you don't need the overlay, use `./rasher %command%` to run as a native Wayland window.
+> Rasher runs under X11 by default so the Steam overlay (Shift+Tab) works. On a Wayland desktop, use `./rasher --wayland %command%` for a native Wayland window instead (the overlay won't open).
 
 ## Troubleshooting
 

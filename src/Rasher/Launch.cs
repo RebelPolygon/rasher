@@ -10,6 +10,7 @@ namespace Rasher
 	sealed class Options
 	{
 		public bool X11;
+		public bool Wayland;
 		public bool Verify;
 		public bool Help;
 		public bool Version;
@@ -27,6 +28,7 @@ namespace Rasher
 				switch (a)
 				{
 					case "--x11": o.X11 = true; break;
+					case "--wayland": o.Wayland = true; break;
 					case "--verify-patch": o.Verify = true; break;
 					case "--help": case "-h": o.Help = true; break;
 					case "--version": o.Version = true; break;
@@ -60,11 +62,12 @@ namespace Rasher
 @"Rasher: runs Blood and Bacon natively on Linux.
 
 Put this file in the game folder (next to BloodandBacon.exe) and run it, or set the
-game's Steam launch options to:   ./rasher --x11 %command%
+game's Steam launch options to:   ./rasher %command%
 
 Options:
-  --x11                    Run under XWayland instead of native Wayland; needed for
-                           the Steam overlay (Shift+Tab) on a Wayland desktop
+  --wayland                Run as a native Wayland window. The default is X11 (XWayland
+                           on Wayland desktops), which the Steam overlay's Shift+Tab needs
+  --x11                    Run under X11 (the default; kept for older launch options)
   --verify-patch           Patch if needed, then check everything the game uses resolves
   --video-test FILE [SEC]  Play a .wmv with Rasher's video player
   --version, --help
@@ -142,6 +145,24 @@ on first run), the patched game copy, launch.log and crash.txt.";
 			close(fd);
 		}
 
+		[DllImport("SDL3")]
+		static extern IntPtr SDL_GetCurrentVideoDriver();
+
+		/// <summary>"X11" or "Wayland": the video driver SDL is using, once a window exists.</summary>
+		public static string WindowSystemName()
+		{
+			string driver = null;
+			try { driver = Marshal.PtrToStringUTF8(SDL_GetCurrentVideoDriver()); }
+			catch (Exception) { }
+			Hooks.Log("window system: " + (driver ?? "unknown"));
+			return driver switch
+			{
+				"x11" => "X11",
+				"wayland" => "Wayland",
+				_ => "Linux",
+			};
+		}
+
 		public static bool OverlayInjected => (Env("LD_PRELOAD") ?? "").Contains("gameoverlayrenderer");
 
 		public static void ConfigureEnvironment(string gameDir, Options o)
@@ -168,7 +189,11 @@ on first run), the patched game copy, launch.log and crash.txt.";
 			if (OverlayInjected && string.IsNullOrEmpty(Env("ENABLE_VK_LAYER_VALVE_steam_overlay_1")))
 				SetEnv("ENABLE_VK_LAYER_VALVE_steam_overlay_1", "1");
 
-			if ((o.X11 || Env("RASHER_X11") == "1") && string.IsNullOrEmpty(Env("SDL_VIDEO_DRIVER")))
+			// Run under X11 by default (XWayland on Wayland desktops): Steam only picks up the
+			// overlay's Shift+Tab hotkey through X11. --wayland keeps a native Wayland window.
+			// Without an X display (no XWayland) SDL's own choice stands, so a window always opens.
+			bool wayland = (o.Wayland || Env("RASHER_WAYLAND") == "1") && !o.X11 && Env("RASHER_X11") != "1";
+			if (!wayland && string.IsNullOrEmpty(Env("SDL_VIDEO_DRIVER")) && !string.IsNullOrEmpty(Env("DISPLAY")))
 				SetEnv("SDL_VIDEO_DRIVER", "x11");
 		}
 
